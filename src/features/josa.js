@@ -105,13 +105,13 @@ function dSVG(d,h=90,S){
   const size=S?`width:${(b.w*S).toFixed(0)}px;height:${(b.h*S).toFixed(0)}px;max-width:100%`:`width:100%;max-width:${Math.max(110,Math.min(300,b.w*2.2))}px;height:${h}px`;
   return `<svg viewBox="${fx(b.x0)} ${fx(b.y0)} ${fx(b.w)} ${fx(b.h)}" style="${size}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--stroke)" stroke-width="${S?(3.4/S).toFixed(2):2.6}" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 const jSVG=(w,h,S)=>dSVG(dJ(w),h,S);
-/* 모양을 읽어 단어를 맞히는 문제는 길이 비교가 아니므로 실제 길이보다 크게(최대 3.5배, 높이 150px·너비 300px 안) 그려 겹친 획이 보이게 한다. 선 굵기는 화면 px 그대로라 확대할수록 획이 또렷하다 */
-function jBig(w){const d=dJ(w),b=boxOf(d),S=Math.max(RS(),Math.min(150/b.h,300/b.w,RS()*3.5));
+/* 설명에 「2mm 삐칩니다」처럼 길이를 적으므로 그림은 확대하지 않고 실제 길이 배율(RS) 그대로 그린다. 확대하면 휴대폰에서 2mm 표시가 5~6mm로 보인다. */
+function jBig(w){const d=dJ(w),b=boxOf(d),S=RS();
   return `<svg viewBox="${fx(b.x0)} ${fx(b.y0)} ${fx(b.w)} ${fx(b.h)}" style="width:${(b.w*S).toFixed(0)}px;height:${(b.h*S).toFixed(0)}px;max-width:100%" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--stroke)" stroke-width="${(3/S).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 /* 표시만 보여 주는 그림: 8mm 가로 선 끝에 표시를 붙인다(정측은 위쪽) */
 const LINE='M0 0L24 0';
-/* 표시가 작아(2mm) 보기 어려우므로 설명 그림은 실제 길이 배율(RS)의 약 2.4배로 확대해 그린다 */
-const markDemo=(k)=>{const d=LINE+markD([24,0],[1,0],k,[0,-1]),b=boxOf(d),S=RS()*2.4;
+/* 표시 길이(2mm)를 그대로 보여 주므로 실제 길이 배율(RS)로 그린다 */
+const markDemo=(k)=>{const d=LINE+markD([24,0],[1,0],k,[0,-1]),b=boxOf(d),S=RS();
   return `<svg viewBox="${fx(b.x0)} ${fx(b.y0)} ${fx(b.w)} ${fx(b.h)}" style="width:${(b.w*S).toFixed(0)}px;height:${(b.h*S).toFixed(0)}px;max-width:100%" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--stroke)" stroke-width="${(3.4/S).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 const NAMES={S2:'~에서 · ~에게서',S1:'~해서 · ~께서',E:'~의',L:'~을 · ~를',N:'~은 · ~가',C:'~는 · ~이',CB:'~에는',H:'~에 · ~께',HB:'~에게'};
 const GROUPK={'a:s1':['S2','S1'],'a:s2':['E','L'],'a:s3':['N','C','CB'],'a:s4':['H','HB']};
@@ -149,7 +149,7 @@ const markBuild=(t,k,id)=>{
   return {id,prompt:`<span class="big" style="font-size:28px">${NAMES[k]}</span>`,q:'어간 끝에 어떤 표시를 붙일까요?',opts:all.map(x=>({k:x,h:markDemo(x,RS()*1.2)})),ans:k,why:`${NAMES[k]}: ${WHYK[k]}`}};
 const KEYG2=k=>KEYG[k];
 const JW=[...new Set(PRE?Object.keys(PRE):typeof JOSAWORDS!=='undefined'?JOSAWORDS:[])].filter(okJ);
-window.JOSA={info,JW,splitJ,okJ,kcsJ,dJ,markD,endInfo,dump:()=>'/* 조사약기법 단어 중 어간을 그릴 수 있고 선이 겹치지 않는 것(단어→그리기 영역). ?josalive 로 열어 JOSA.dump() 로 다시 만든다. */\nconst JOSAOK='+JSON.stringify(Object.fromEntries(JW.map(w=>[w,info(w).e])))+';\n'};
+window.JOSA={jBig,markDemo,info,JW,splitJ,okJ,kcsJ,dJ,markD,endInfo,dump:()=>'/* 조사약기법 단어 중 어간을 그릴 수 있고 선이 겹치지 않는 것(단어→그리기 영역). ?josalive 로 열어 JOSA.dump() 로 다시 만든다. */\nconst JOSAOK='+JSON.stringify(Object.fromEntries(JW.map(w=>[w,info(w).e])))+';\n'};
 const ex=w=>info(w)?`<span style="display:inline-block;margin:2px 6px;text-align:center">${jSVG(w,0,RS()*1.4)}<small style="display:block">${w}</small></span>`:'';
 const exs=(...ws)=>ws.filter(w=>JW.includes(w)||info(w)).slice(0,3).map(ex).join('');
 const row=ks=>`<span style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">${ks.map(k=>`<span style="text-align:center">${markDemo(k,RS()*1.3)}<small style="display:block">${NAMES[k]}</small></span>`).join('')}</span>`;
