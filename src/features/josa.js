@@ -53,7 +53,9 @@ function sShape(P,t,mode){
 const CR=1.8,HD=5;   /* 소원 반지름, 반소원 지름 */
 function markD(P,t,k,side){
   if(k==='S1'||k==='S2')return sShape(P,t,k);
-  if(k==='E'||k==='L'||k==='N'){const v=k==='E'?[-.5,.866]:k==='L'?[.866,-.5]:[.707,.707];
+  if(k==='E'||k==='L'||k==='N'){let v=k==='E'?[-.5,.866]:k==='L'?[.866,-.5]:[.707,.707];
+    /* 어간 끝 선이 표시와 같은 방향이면(해답의: 받침 ㅂ ↙ 다음 의 ↙) 한 줄로 보여 구분이 안 된다. 교재는 이음매에서 꺾어(2mm 삐침이 앞 선보다 살짝 틀어져) 쓴다: 20° 틀어 그린다 */
+    if(t[0]*v[0]+t[1]*v[1]>Math.cos(15*Math.PI/180)){const c=Math.cos(.349),s=Math.sin(.349);v=[v[0]*c-v[1]*s,v[0]*s+v[1]*c]}
     return `M${fx(P[0])} ${fx(P[1])}L${fx(P[0]+v[0]*TICK)} ${fx(P[1]+v[1]*TICK)}`}
   const s=(k==='C'||k==='H')?side:[-side[0],-side[1]];
   if(k==='C'||k==='CB'){const Q=[P[0]+s[0]*2*CR,P[1]+s[1]*2*CR];
@@ -157,6 +159,9 @@ window.JOSA={jBig,markDemo,info,JW,splitJ,okJ,kcsJ,dJ,markD,endInfo,dump:()=>'/*
 const ex=w=>info(w)?`<span style="display:inline-block;margin:2px 6px;text-align:center">${jSVG(w,0,RS()*1.4)}<small style="display:block">${w}</small></span>`:'';
 const exs=(...ws)=>ws.filter(w=>JW.includes(w)||info(w)).slice(0,3).map(ex).join('');
 const row=ks=>`<span style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">${ks.map(k=>`<span style="text-align:center">${markDemo(k,RS()*1.3)}<small style="display:block">${NAMES[k]}</small></span>`).join('')}</span>`;
+/* 물결표(조사 표시 ↔ ~는·~이 이름) 문제 스위치. false면 jm·jp 문제가 나오지 않고, 그 개념은 단어 문제(jsym·jpick)로 연습한다. 되돌릴 때는 true로. */
+const SHOW_MARK_QUIZ=false;
+const wordQs=g=>JW.filter(w=>KEYG[info(w).k]===g).slice(0,3).flatMap(w=>['jsym:'+w,'jpick:'+w]);
 const F={name:'조사 약기(단어에 붙이기)',
  curr:['a:s1','a:s2','a:s3','a:s4'],
  info:[],
@@ -171,13 +176,13 @@ const F={name:'조사 약기(단어에 붙이기)',
   'a:s4':()=>({prompt:row(['H','HB']),
    text:'<b>조사약기법(4)</b><br>~에, ~께 = 어간 끝 <b>정측에 반소원</b>을 붙입니다.<br>~에게 = 어간 끝 <b>반측에 반소원</b>을 붙입니다.<div style="margin-top:6px">'+exs('새샘에','세금에','소금에')+'</div>'})},
  questions:{
-  'a:s1':()=>['jm:S2','jm:S1','jp:S2','jp:S1'],
-  'a:s2':()=>['jm:E','jm:L','jp:E','jp:L'],
-  'a:s3':()=>['jm:N','jm:C','jm:CB','jp:N','jp:C','jp:CB'],
-  'a:s4':()=>['jm:H','jm:HB','jp:H','jp:HB']},
+  'a:s1':()=>SHOW_MARK_QUIZ?['jm:S2','jm:S1','jp:S2','jp:S1']:wordQs('a:s1'),
+  'a:s2':()=>SHOW_MARK_QUIZ?['jm:E','jm:L','jp:E','jp:L']:wordQs('a:s2'),
+  'a:s3':()=>SHOW_MARK_QUIZ?['jm:N','jm:C','jm:CB','jp:N','jp:C','jp:CB']:wordQs('a:s3'),
+  'a:s4':()=>SHOW_MARK_QUIZ?['jm:H','jm:HB','jp:H','jp:HB']:wordQs('a:s4')},
  types:{
-  jm:{kcs:k=>[KEYG[k]],ids:()=>KEYS.map(k=>'jm:'+k),build:(k,id)=>markBuild('jm',k,id)},
-  jp:{kcs:k=>[KEYG[k]],ids:()=>KEYS.map(k=>'jp:'+k),build:(k,id)=>markBuild('jp',k,id)},
+  jm:{kcs:k=>[KEYG[k]],ids:()=>SHOW_MARK_QUIZ?KEYS.map(k=>'jm:'+k):[],build:(k,id)=>markBuild('jm',k,id)},
+  jp:{kcs:k=>[KEYG[k]],ids:()=>SHOW_MARK_QUIZ?KEYS.map(k=>'jp:'+k):[],build:(k,id)=>markBuild('jp',k,id)},
   jsym:{kcs:k=>kcsJ(k),ids:()=>JW.map(w=>'jsym:'+w),build:(k,id)=>jwBuild('jsym',k,id)},
   jpick:{kcs:k=>kcsJ(k),ids:()=>JW.map(w=>'jpick:'+w),build:(k,id)=>jwBuild('jpick',k,id)}},
  section:{title:'조사 약기 (단어에 붙이기)',kcs:['a:s1','a:s2','a:s3','a:s4']}};
