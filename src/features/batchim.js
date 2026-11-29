@@ -58,7 +58,7 @@ function bPath(word){
       else if(k==='m'){mv(ps.x1+u[0]*1.2*U,ps.y1+u[1]*1.2*U);if(ae)afterHook=true}
       else if(k==='l'||k==='s'){
         if(par)bump(u,bs,k==='l'?6:12,k==='l'?3:11);
-        else if(k==='l')mv(ae?ps.x0-sg*sd[0]*U:mx-sg*sd[0]*U,ae?ps.y0-sg*sd[1]*U:my-sg*sd[1]*U);
+        else if(k==='l'){if(ae)mv(ps.x0-sg*sd[0]*U,ps.y0-sg*sd[1]*U);else{const t=.2,bb=it.b*L*WCURVE,qx=(1-t)*(1-t)*0+2*t*(1-t)*(v[0]*L/2+Math.sin(a)*bb)+t*t*v[0]*L,qy=2*t*(1-t)*(v[1]*L/2+Math.cos(a)*bb)+t*t*v[1]*L;mv(mx-qx,my-qy)}}   /* 교재 5-3-1(그들·수출·소홀): 새 글자 선이 앞 글자 허리를 실제로 가로지른다. 시작점을 허리에서 새 선 반대 방향으로 물려 놓아 선이 허리에서 앞 선과 만나게 함(이전엔 수직으로 1mm만 띄워 나올·가을처럼 거의 나란한 선은 못 가로질렀다) */
         else if(ae)mv(mx,my);
         else mv(ps.x1-u[0]*.3*U-sg*sd[0]*U,ps.y1-u[1]*.3*U-sg*sd[1]*U)}   /* 교재 그듯·비교ㄹ: 꼬리(끝)에 걸침 — 선 끝에서 약 0.3mm 안쪽. ㄹ은 허리(중앙) */
       else if(k==='g'){
