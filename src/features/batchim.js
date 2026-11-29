@@ -67,7 +67,7 @@ function bPath(word){
           d+=`L${fx(ax)} ${fx(ay)}`;pts.push([ax,ay]);x=ax;y=ay}
         else{mv(ps.x1+u[0]*.6*U-sg*sd[0]*1.2*U,ps.y1+u[1]*.6*U-sg*sd[1]*1.2*U);if(ae)afterHook=true}}
     }else if(sy.kind&&!ps){loop=sy.kind}   /* 받침이 앞에 나올 때: 머리에 원·타원·갈고리 */
-    else if(needsOffset(prev,sy)){const [nx,ny]=jeong(g.a);mv(x+nx*4-v[0]*2.5,y+ny*4-v[1]*2.5)}
+    else if(needsOffset(prev,sy)&&!sy.ae){const [nx,ny]=jeong(g.a);mv(x+nx*4-v[0]*2.5,y+ny*4-v[1]*2.5)}   /* ㅐ모음은 같은 방향 곧은 선이 이어져도 띄우지 않고 앞 글자 끝에서 제 문자(반소원 포함)를 그대로 시작(교재 4-3·후회될) */
     if(loop){
       /* 6절: ㅏ모음은 정측, ㅐ모음은 반측에 붙인다. ㄱ받침 곡선문자만 반대(E20) */
       let s=jside(it);if(sy.ae)s=[-s[0],-s[1]];
@@ -136,7 +136,7 @@ function bKcs(w){const set=new Set(),cs=[...w].map(BSYL);if(hasDD(w))set.add('r:
     if(s.kind&&i===0){set.add(s.kind==='m'?'b:21':s.kind==='g'?'b:22':'b:20');if(s.kind==='g'&&grp(s.c).b)set.add('b:23')}
     else if(s.kind){const pg=grp(cs[i-1].c).g,par=pg.id===grp(s.c).g.id;set.add(conceptOf(s.kind,par,s.ae))}
     if(s.kind&&!s.ae&&isHook(s)&&!s.sp)set.add('b:24');
-    else if(i>0&&!cs[i-1].kind&&needsOffset(cs[i-1],s))set.add('r:11')});
+    else if(i>0&&!cs[i-1].kind&&!s.ae&&needsOffset(cs[i-1],s))set.add('r:11')});
   return [...set]}
 /* 정답 해설: 단어를 글자별로 풀어 "어느 획이 어느 글자인지"를 그림 기준으로 말한다. 받침이 있는 글자는 그 받침을 어떻게 썼는지(교재 규칙)까지 적는다 */
 const bLetter=(ch,s)=>{const g=grp(s.c).g,arrow=DIR[g.id][2];
