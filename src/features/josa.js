@@ -114,6 +114,10 @@ const LINE='M0 0L24 0';
 const markDemo=(k)=>{const d=LINE+markD([24,0],[1,0],k,[0,-1]),b=boxOf(d),S=RS();
   return `<svg viewBox="${fx(b.x0)} ${fx(b.y0)} ${fx(b.w)} ${fx(b.h)}" style="width:${(b.w*S).toFixed(0)}px;height:${(b.h*S).toFixed(0)}px;max-width:100%" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--stroke)" stroke-width="${(3.4/S).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 const NAMES={S2:'~에서 · ~에게서',S1:'~해서 · ~께서',E:'~의',L:'~을 · ~를',N:'~은 · ~가',C:'~는 · ~이',CB:'~에는',H:'~에 · ~께',HB:'~에게'};
+/* 한 표가 두 뜻을 가진 조사는 문제와 보기에서 한 뜻만 보이고(어느 쪽이든 정답은 같은 표), 해설에서 나머지 뜻을 알려 준다 */
+const ONE={S2:['~에서','~에게서'],S1:['~해서','~께서'],L:['~을','~를'],N:['~은','~가'],C:['~는','~이'],H:['~에','~께']};
+const oneName=k=>ONE[k]?ONE[k][Math.random()*2|0]:NAMES[k];
+const otherNote=(k,shown)=>ONE[k]?` 이 표는 ${ONE[k].join('·')} 두 뜻으로 같이 씁니다${shown?`(문제에서는 ${shown}만 물었어요)`:''}.`:'';
 const GROUPK={'a:s1':['S2','S1'],'a:s2':['E','L'],'a:s3':['N','C','CB'],'a:s4':['H','HB']};
 const KEYS=Object.values(GROUPK).flat();
 const shuf2=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -143,10 +147,10 @@ const jwBuild=(t,w,id)=>{const os=opts4(w);
   const bx=os.map(o=>boxOf(o.d)),sc=Math.min(RS(),150/Math.max(...bx.map(b=>b.w)),80/Math.max(...bx.map(b=>b.h)));
   return {id,prompt:`<span class="big" style="font-size:44px">${w}</span>`,q:`「${w}」을(를) 쓴 모양을 고르세요`,opts:os.map(o=>({k:o.w,h:dSVG(o.d,0,sc)})),ans:w,why:why(w)}};
 const markBuild=(t,k,id)=>{
-  const g=KEYG2(k),pool=KEYS.filter(x=>x!==k),dist=shuf2(pool.filter(x=>KEYG[x]===g)).concat(shuf2(pool.filter(x=>KEYG[x]!==g))).slice(0,3);
+  const nm=oneName(k),g=KEYG2(k),pool=KEYS.filter(x=>x!==k),dist=shuf2(pool.filter(x=>KEYG[x]===g)).concat(shuf2(pool.filter(x=>KEYG[x]!==g))).slice(0,3);
   const all=shuf2([k,...dist]);
-  if(t==='jm')return {id,prompt:markDemo(k,RS()*1.6),q:'어간 끝에 붙은 이 표시는 어떤 조사일까요?',one:true,opts:all.map(x=>({k:x,h:`<span class="big" style="font-size:20px">${NAMES[x]}</span>`})),ans:k,why:`${NAMES[k]}: ${WHYK[k]}`};
-  return {id,prompt:`<span class="big" style="font-size:28px">${NAMES[k]}</span>`,q:'어간 끝에 어떤 표시를 붙일까요?',opts:all.map(x=>({k:x,h:markDemo(x,RS()*1.2)})),ans:k,why:`${NAMES[k]}: ${WHYK[k]}`}};
+  if(t==='jm')return {id,prompt:markDemo(k,RS()*1.6),q:'어간 끝에 붙은 이 표시는 어떤 조사일까요?',one:true,opts:all.map(x=>({k:x,h:`<span class="big" style="font-size:20px">${x===k?nm:oneName(x)}</span>`})),ans:k,why:`${WHYK[k]}${otherNote(k)}`};
+  return {id,prompt:`<span class="big" style="font-size:28px">${nm}</span>`,q:'어간 끝에 어떤 표시를 붙일까요?',opts:all.map(x=>({k:x,h:markDemo(x,RS()*1.2)})),ans:k,why:`${nm}: ${WHYK[k]}${otherNote(k,nm)}`}};
 const KEYG2=k=>KEYG[k];
 const JW=[...new Set(PRE?Object.keys(PRE):typeof JOSAWORDS!=='undefined'?JOSAWORDS:[])].filter(okJ);
 window.JOSA={jBig,markDemo,info,JW,splitJ,okJ,kcsJ,dJ,markD,endInfo,dump:()=>'/* 조사약기법 단어 중 어간을 그릴 수 있고 선이 겹치지 않는 것(단어→그리기 영역). ?josalive 로 열어 JOSA.dump() 로 다시 만든다. */\nconst JOSAOK='+JSON.stringify(Object.fromEntries(JW.map(w=>[w,info(w).e])))+';\n'};
