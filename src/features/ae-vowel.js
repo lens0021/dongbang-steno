@@ -26,11 +26,11 @@ const grp=c=>ALL.find(x=>x.c===c);
 const straight=c=>grp(c).b===0;
 /* 그리기: 책 4-1(반측 반소원), 4-2(연필을 떼고 1mm 들어가 반소원 없이), 4-3(앞 글자 끝에서 제 문자 그대로) */
 function aePath(items){
-  let x=0,y=0,pts=[[0,0]],d='M0 0',prev=null;const fl={link:false,sep:false,off:false};
-  for(const cur of items){const it=grp(cur.c),g=it.g,v=DIR[g.id],L=LEN[cur.mm],a=g.a*Math.PI/180;
+  let x=0,y=0,pts=[[0,0]],d='M0 0',prev=null;const fl={link:false,sep:false,off:false,lk:[]};
+  for(const [ci,cur] of items.entries()){const it=grp(cur.c),g=it.g,v=DIR[g.id],L=LEN[cur.mm],a=g.a*Math.PI/180;
     const sameStraight=prev&&grp(prev.c).g===g&&straight(prev.c)&&straight(cur.c);
     let hook=cur.kind==='hook'||cur.kind==='ae';
-    if(cur.kind==='ae'&&prev){if(sameStraight){fl.sep=true}else{fl.link=true;hook=false}}
+    if(cur.kind==='ae'&&prev){if(sameStraight){fl.sep=true}else{fl.link=true;fl.lk[ci]=true;hook=false}}
     const jump=prev&&((cur.kind==='ae'&&!sameStraight)||(cur.kind==='plain'&&sameStraight));
     if(cur.kind==='plain'&&sameStraight)fl.off=true;
     if(jump){const [nx,ny]=jeong(g.a);x=x+nx*4-v[0]*2.5;y=y+ny*4-v[1]*2.5;d+=`M${x.toFixed(1)} ${y.toFixed(1)}`;pts.push([x,y])}
@@ -81,7 +81,7 @@ const wordKcsAE=w=>{const set=new Set(),fl=flagsOf(w);if(hasDD(w))set.add('r:5')
   if(fl.link)set.add('e:link');if(fl.sep)set.add('e:sep');if(fl.off)set.add('r:11');
   return [...set]};
 const wordWhyAE=w=>{const fl=flagsOf(w);
-  return w+' = '+itemsOf(w).map((t,i)=>{const ch=[...w][i],g=grp(t.c).g;return `${ch}(${t.c} ${DIR[g.id][2]} ${t.mm}mm${t.kind==='ae'?', 반측 반소원':t.kind==='hook'?', 정측 반소원':''})`}).join(' + ')+'.'
+  return w+' = '+itemsOf(w).map((t,i)=>{const ch=[...w][i],g=grp(t.c).g;return `${ch}(${t.c} ${DIR[g.id][2]} ${t.mm}mm${t.kind==='ae'?(fl.lk[i]?', 앞 글자에 이어 쓰므로 반소원 없음':', 반측 반소원'):t.kind==='hook'?', 정측 반소원':''})`}).join(' + ')+'.'
    +([...w].some(isSp)?' 와·외·왜·웨(8mm)와 위·워(4mm)는 이(의)처럼 세로선에 반소원을 붙인 특별문자입니다.':'')+([...w].some(isYe)?' ㅖ·ㅒ는 ㅔ·ㅐ와 같이 씁니다.':'')+([...w].some(isUi)?' 의는 이, 희는 히 특별문자(세로선 4mm)로 씁니다.':'')
    +(fl.link?' 앞 글자 끝에서 연필을 떼고 안으로 1mm 가량 들어가 반소원 없이 붙여 씁니다.':'')
    +(fl.sep?' 같은 방향의 곧은 선이 이어지므로 앞 글자 끝에서 개모음 글자를 반소원까지 그대로 시작합니다.':'')};
