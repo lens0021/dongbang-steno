@@ -61,9 +61,10 @@ function mutants(word,n=3){
 function itemQ0(id){{const ft=featType(id.split(':')[0]);if(ft)return ft.build(id.split(':')[1],id)}
   const [t,key]=id.split(':');
   if(t==='lenv'){const mm=+key,VN={4:'ㅏ·ㅓ',8:'ㅗ·ㅜ',16:'ㅡ(으)'},ref=shuf([4,8,16].filter(m=>m!==mm))[0];
-    const bar=m=>`<span style="display:block;width:${mmPx(m).toFixed(0)}px;height:4px;border-radius:3px;background:var(--stroke)"></span>`;
-    const prompt=`<span style="display:flex;flex-direction:column;align-items:center;gap:8px"><small style="color:var(--mute)">기준선: ${ref}mm</small>${bar(ref)}<small style="color:var(--mute)">이 글자의 모음 선</small>${bar(mm)}</span>`;
-    return {id,prompt,q:`기준선이 ${ref}mm일 때, 아래 선의 길이에 맞는 모음은?`,opts:shuf([4,8,16]).map(m=>({k:m,h:`<span class="big" style="font-size:22px">${VN[m]}</span>`})),ans:mm,why:`${mm}mm는 ${VN[mm]}입니다. ㅏㅓ : ㅗㅜ : ㅡ = 1 : 2 : 4 비율이에요.`}}
+    const W=Math.max(mmPx(16),mmPx(mm),mmPx(ref)).toFixed(0),rp=mmPx(ref).toFixed(0);
+    const row=(m,lab,col)=>`<span style="display:flex;align-items:center;gap:10px;height:22px"><span style="width:${W}px;flex:none"><span style="display:block;width:${mmPx(m).toFixed(0)}px;height:6px;border-radius:3px;background:${col}"></span></span><small style="color:var(--mute)">${lab}</small></span>`;
+    const prompt=`<span style="position:relative;display:flex;flex-direction:column;gap:6px;padding:0 0 0 2px"><span aria-hidden="true" style="position:absolute;left:0;top:-4px;bottom:-4px;border-left:2px dashed var(--line)"></span><span aria-hidden="true" style="position:absolute;left:${+rp+2}px;top:-4px;bottom:-4px;border-left:2px dashed var(--accent)"></span>${row(ref,`기준 ${ref}mm`,'var(--stroke)')}${row(mm,'이 선은?','var(--stroke)')}</span>`;
+    return {id,prompt,q:`기준선이 ${ref}mm일 때, 아래 선의 길이에 맞는 모음은?`,row3:true,opts:shuf([4,8,16]).map(m=>({k:m,h:`<span class="big" style="font-size:22px">${VN[m]}</span>`})),ans:mm,why:`${mm}mm는 ${VN[mm]}입니다. ㅏㅓ : ㅗㅜ : ㅡ = 1 : 2 : 4 비율이에요.`}}
   if(t==='len'){const mm=+key,VN={4:'ㅏ·ㅓ',8:'ㅗ·ㅜ',16:'ㅡ(으)'};
     const ref=shuf([4,8,16].filter(m=>m!==mm))[0];
     const bar=m=>`<span style="display:block;width:${mmPx(m).toFixed(0)}px;height:4px;border-radius:3px;background:var(--stroke)"></span>`;
@@ -319,7 +320,7 @@ function render(){
   }
   app.innerHTML=`${head}
   <div class="q"><h2>${q.q}</h2><div class="prompt">${q.prompt}</div>${q.ref||''}${GLOSS(q.q)}
-  <div class="opts ${q.one?'one':''}">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.h}</button>`).join('')}</div></div>
+  <div class="opts ${q.one?'one':''}${q.row3?' row3':''}">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.h}</button>`).join('')}</div></div>
   <div class="fb" id="fb"><div class="in"><button class="go" id="go" disabled>확인</button></div></div>`;
   R.sel=null;R.checked=false;
   fitQuestion();
