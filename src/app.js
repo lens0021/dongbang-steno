@@ -66,10 +66,11 @@ function itemQ0(id){{const ft=featType(id.split(':')[0]);if(ft)return ft.build(i
     const prompt=`<span style="position:relative;display:flex;flex-direction:column;gap:6px;padding:0 0 0 2px"><span aria-hidden="true" style="position:absolute;left:0;top:-4px;bottom:-4px;border-left:2px dashed var(--line)"></span><span aria-hidden="true" style="position:absolute;left:${+rp+2}px;top:-4px;bottom:-4px;border-left:2px dashed var(--accent)"></span>${row(ref,`기준 ${ref}mm`,'var(--stroke)')}${row(mm,'이 선은?','var(--stroke)')}</span>`;
     return {id,prompt,q:`기준선이 ${ref}mm일 때, 아래 선의 길이에 맞는 모음은?`,row3:true,opts:shuf([4,8,16]).map(m=>({k:m,h:`<span class="big" style="font-size:22px">${VN[m]}</span>`})),ans:mm,why:`${mm}mm는 ${VN[mm]}입니다. ㅏㅓ : ㅗㅜ : ㅡ = 1 : 2 : 4 비율이에요.`}}
   if(t==='len'){const mm=+key,VN={4:'ㅏ·ㅓ',8:'ㅗ·ㅜ',16:'ㅡ(으)'};
-    const ref=shuf([4,8,16].filter(m=>m!==mm))[0];
-    const bar=m=>`<span style="display:block;width:${mmPx(m).toFixed(0)}px;height:4px;border-radius:3px;background:var(--stroke)"></span>`;
-    const prompt=`<span style="display:flex;flex-direction:column;align-items:center;gap:8px"><small style="color:var(--mute)">기준선: ${ref}mm</small>${bar(ref)}</span>`;
-    return {id,prompt,q:`위 선이 ${ref}mm일 때, ${VN[mm]} 모음에 맞는 선은?`,opts:shuf([4,8,16]).map(m=>({k:m,h:bar(m)})),ans:mm,why:`${VN[mm]}은(는) ${mm}mm입니다. ㅏㅓ : ㅗㅜ : ㅡ = 1 : 2 : 4 비율이에요. 화면 길이를 보정하면 실제 mm에 가깝게 보여요. 그래도 비율로 기억하세요.`}}
+    const ref=shuf([4,8,16].filter(m=>m!==mm))[0],rp=+mmPx(ref).toFixed(0);
+    const bar=m=>`<span style="display:block;width:${mmPx(m).toFixed(0)}px;height:6px;border-radius:3px;background:var(--stroke)"></span>`;
+    const guide=`<span aria-hidden="true" style="position:absolute;left:${rp}px;top:-6px;bottom:-6px;border-left:2px dashed var(--accent)"></span>`;
+    const prompt=`<span style="position:relative;display:flex;align-items:center;gap:10px;width:100%;height:24px;margin-left:2px"><span style="position:relative;width:${Math.round(mmPx(16))}px;flex:none;display:flex;align-items:center">${bar(ref)}${guide}</span><small style="color:var(--mute)">기준 ${ref}mm</small></span>`;
+    return {id,prompt,q:`위 선이 ${ref}mm일 때, ${VN[mm]} 모음에 맞는 선은?`,one:true,opts:shuf([4,8,16]).map(m=>({k:m,h:`<span style="position:relative;display:flex;align-items:center;width:100%;height:24px;margin-left:2px">${bar(m)}${guide}</span>`})),ans:mm,why:`${VN[mm]}은(는) ${mm}mm입니다. ㅏㅓ : ㅗㅜ : ㅡ = 1 : 2 : 4 비율이에요. 화면 길이를 보정하면 실제 mm에 가깝게 보여요. 그래도 비율로 기억하세요.`}}
   if(t==='dd'){const base=ALL.find(x=>x.c===DD[key]),g=base.g;
     const pool=shuf([...g.chars.map(([c,b])=>({c,b,g})).filter(x=>x.c!==base.c),...shuf(ALL.filter(x=>x.g!==g)).slice(0,2)]).slice(0,3);
     return {id,prompt:`<span class="big">${key}</span>`,q:`된소리 「${key}」는 속기로 어떻게 쓸까요?`,opts:shuf([base,...pool]).map(o=>({k:o.c,h:sv(o,40)})),ans:base.c,why:`된소리는 정측 중앙에 점을 찍어 표기하나, 생략하는 것을 원칙으로 합니다. 그래서 ${key}=${base.c}처럼 평음과 같이 씁니다.`}}
