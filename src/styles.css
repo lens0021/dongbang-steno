@@ -42,6 +42,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .prompt svg{width:120px;height:120px}
 .prompt .big{font-size:64px;font-weight:700;line-height:1}
 .prompt .txt{font-size:20px;text-align:center}
+.prompt.slim{min-height:0;padding:16px 18px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .opt{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:12px 8px;min-height:84px;display:grid;place-items:center;text-align:center;font-size:17px;font-weight:600;min-width:0}
 .opt svg{width:64px;height:64px}
@@ -49,6 +50,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
 .opt.right{border-color:var(--good);background:var(--good-bg)}
 .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opts.row3{grid-template-columns:repeat(3,1fr);gap:8px}
+.opts.row3 .opt{min-height:64px;padding:8px 4px}
 .opts.one{grid-template-columns:1fr}
 .opts.one .opt{min-height:60px;text-align:left;justify-items:start;padding:12px 16px;font-weight:500}
 .opt[disabled]{cursor:default}
